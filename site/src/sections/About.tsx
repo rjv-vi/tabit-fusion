@@ -20,7 +20,8 @@ export function About() {
         opacity: 0,
         duration: 0.8,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.about-eyebrow', start: 'top 88%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.about-eyebrow', start: 'top 92%', once: true },
       });
 
       gsap.fromTo(
@@ -31,7 +32,8 @@ export function About() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.about-headline', start: 'top 78%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.about-headline', start: 'top 92%', once: true },
         }
       );
 
@@ -40,7 +42,8 @@ export function About() {
         opacity: 0,
         duration: 1.4,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.about-img', start: 'top 80%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.about-img', start: 'top 92%', once: true },
       });
 
       gsap.from('.fact-row', {
@@ -49,7 +52,8 @@ export function About() {
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.1,
-        scrollTrigger: { trigger: '.facts', start: 'top 80%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.facts', start: 'top 92%', once: true },
       });
     }, rootRef);
     return () => ctx.revert();

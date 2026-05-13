@@ -15,7 +15,8 @@ export function Lunch() {
         opacity: 0,
         duration: 0.8,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.lunch-eyebrow', start: 'top 90%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.lunch-eyebrow', start: 'top 92%', once: true },
       });
 
       gsap.fromTo(
@@ -26,7 +27,8 @@ export function Lunch() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.lunch-head', start: 'top 78%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.lunch-head', start: 'top 92%', once: true },
         }
       );
 
@@ -36,7 +38,8 @@ export function Lunch() {
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.12,
-        scrollTrigger: { trigger: '.lunch-list', start: 'top 78%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.lunch-list', start: 'top 92%', once: true },
       });
     }, rootRef);
     return () => ctx.revert();

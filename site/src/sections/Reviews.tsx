@@ -34,7 +34,8 @@ export function Reviews() {
         opacity: 0,
         duration: 0.8,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.rev-head', start: 'top 88%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.rev-head', start: 'top 92%', once: true },
       });
 
       gsap.fromTo(
@@ -45,7 +46,8 @@ export function Reviews() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.rev-head', start: 'top 78%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.rev-head', start: 'top 92%', once: true },
         }
       );
 
@@ -55,7 +57,8 @@ export function Reviews() {
         duration: 0.7,
         ease: 'expo.out',
         stagger: 0.08,
-        scrollTrigger: { trigger: '.rev-list', start: 'top 80%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.rev-list', start: 'top 92%', once: true },
       });
     }, rootRef);
     return () => ctx.revert();

@@ -26,21 +26,22 @@ export function Gallery() {
         duration: 0.8,
         ease: 'expo.out',
         stagger: 0.06,
-        scrollTrigger: { trigger: '.gal-head', start: 'top 85%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.gal-head', start: 'top 92%', once: true },
       });
 
-      gsap.set('.gal-line', { yPercent: 110 });
-      gsap.to('.gal-line', {
-        yPercent: 0,
-        duration: 1.1,
-        ease: 'expo.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: '.gal-head',
-          start: 'top 95%',
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        '.gal-line',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.08,
+          immediateRender: false,
+          scrollTrigger: { trigger: '.gal-head', start: 'top 92%', once: true },
+        }
+      );
     }, rootRef);
     return () => ctx.revert();
   }, []);

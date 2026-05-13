@@ -48,7 +48,8 @@ export function Menu() {
         duration: 0.8,
         ease: 'expo.out',
         stagger: 0.06,
-        scrollTrigger: { trigger: '.menu-head', start: 'top 85%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.menu-head', start: 'top 92%', once: true },
       });
 
       gsap.fromTo(
@@ -59,7 +60,8 @@ export function Menu() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.menu-head', start: 'top 78%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.menu-head', start: 'top 92%', once: true },
         }
       );
     }, rootRef);

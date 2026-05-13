@@ -15,7 +15,8 @@ export function Footer() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.footer-big', start: 'top 80%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.footer-big', start: 'top 92%', once: true },
         }
       );
     }, rootRef);

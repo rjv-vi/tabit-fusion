@@ -13,7 +13,8 @@ export function Locations() {
         opacity: 0,
         duration: 0.8,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.loc-eyebrow', start: 'top 88%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.loc-eyebrow', start: 'top 92%', once: true },
       });
 
       gsap.fromTo(
@@ -24,7 +25,8 @@ export function Locations() {
           duration: 1.1,
           ease: 'expo.out',
           stagger: 0.08,
-          scrollTrigger: { trigger: '.loc-head', start: 'top 78%' },
+          immediateRender: false,
+          scrollTrigger: { trigger: '.loc-head', start: 'top 92%', once: true },
         }
       );
 
@@ -34,7 +36,8 @@ export function Locations() {
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.12,
-        scrollTrigger: { trigger: '.loc-cards', start: 'top 78%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.loc-cards', start: 'top 92%', once: true },
       });
 
       gsap.from('.loc-map', {
@@ -42,7 +45,8 @@ export function Locations() {
         opacity: 0,
         duration: 1.2,
         ease: 'expo.out',
-        scrollTrigger: { trigger: '.loc-map', start: 'top 80%' },
+        immediateRender: false,
+        scrollTrigger: { trigger: '.loc-map', start: 'top 92%', once: true },
       });
     }, rootRef);
     return () => ctx.revert();
