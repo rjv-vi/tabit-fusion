@@ -1,56 +1,42 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MENU } from '../data/restaurant';
 
-const LUNCH_IMG = 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=85&auto=format&fit=crop';
+const LUNCH_IMG = 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=2000&q=85&auto=format&fit=crop';
 
-/**
- * Секция бизнес-ланча в стиле «галерея + большое изображение слева
- * с pinned-эффектом, справа — список комбо с ценами».
- */
 export function Lunch() {
   const rootRef = useRef<HTMLElement>(null);
-  const imgRef = useRef<HTMLDivElement>(null);
   const items = MENU.filter((m) => m.category === 'lunch');
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Parallax на фото
-      ScrollTrigger.create({
-        trigger: rootRef.current,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          if (imgRef.current) {
-            gsap.set(imgRef.current.querySelector('img'), { yPercent: -10 + self.progress * 20 });
-          }
-        },
+      gsap.from('.lunch-eyebrow', {
+        y: 18,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.lunch-eyebrow', start: 'top 90%' },
       });
 
-      gsap.from('.lunch-item', {
-        opacity: 0,
+      gsap.fromTo(
+        '.lunch-line',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.08,
+          scrollTrigger: { trigger: '.lunch-head', start: 'top 78%' },
+        }
+      );
+
+      gsap.from('.lunch-row', {
         y: 30,
+        opacity: 0,
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.12,
-        scrollTrigger: {
-          trigger: '.lunch-list',
-          start: 'top 75%',
-        },
-      });
-
-      gsap.from('.lunch-head > *', {
-        opacity: 0,
-        y: 20,
-        duration: 0.8,
-        ease: 'expo.out',
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: '.lunch-head',
-          start: 'top 80%',
-        },
+        scrollTrigger: { trigger: '.lunch-list', start: 'top 78%' },
       });
     }, rootRef);
     return () => ctx.revert();
@@ -60,74 +46,78 @@ export function Lunch() {
     <section
       id="lunch"
       ref={rootRef}
-      data-mode="day"
-      className="relative bg-cream-100 py-28 sm:py-40 grain"
+      className="relative bg-ink-900 text-cream-100 overflow-hidden"
     >
-      <div className="container-x">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* Левая колонка — image + sticky */}
-          <div className="lg:col-span-5">
-            <div ref={imgRef} className="relative aspect-[3/4] rounded-lg overflow-hidden lg:sticky lg:top-28">
-              <img
-                src={LUNCH_IMG}
-                alt="Бизнес-ланч в Tabit Fusion"
-                className="absolute inset-0 w-full h-[120%] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900/40 to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 text-cream-100">
-                <div className="eyebrow text-cream-100/80 mb-2">пн–пт</div>
-                <div className="h-display text-fluid-3xl leading-none">13:00–15:00</div>
-              </div>
-            </div>
+      <div className="rule" />
+
+      {/* Фоновое фото с тёмным оверлеем — как «обертка» меню */}
+      <div className="absolute inset-0 opacity-[0.10] pointer-events-none">
+        <img src={LUNCH_IMG} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink-900 via-ink-900/50 to-ink-900" />
+      </div>
+
+      <div className="container-x relative py-20 sm:py-28 lg:py-36">
+        <div className="lunch-head text-center max-w-3xl mx-auto">
+          <div className="lunch-eyebrow flex items-center justify-center gap-3">
+            <span className="rule-gold w-12 sm:w-20" />
+            <span className="section-index">/03 — бизнес-ланч</span>
+            <span className="rule-gold w-12 sm:w-20" />
           </div>
 
-          {/* Правая колонка — список ланчей */}
-          <div className="lg:col-span-7">
-            <div className="lunch-head">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="block h-px w-10 bg-ink-900/40" />
-                <span className="eyebrow text-ink-700">Бизнес-ланч</span>
-              </div>
-              <h2 className="h-display text-fluid-3xl text-ink-900 max-w-xl">
-                Сытно, вкусно
-                <br />
-                <span className="italic font-serif text-gradient-brand">за 20 минут</span>
-              </h2>
-              <p className="mt-6 max-w-md text-ink-700 leading-relaxed text-fluid-sm">
-                Идеальный обед для тех, кто ценит время. Каждый день — новый комбо: суп
-                или салат, горячее, напиток. Готовим быстро, подаём горячее.
-              </p>
-            </div>
+          <h2 className="mt-8 lg:mt-10 h-display text-fluid-3xl sm:text-fluid-4xl text-cream-50">
+            <span className="block overflow-hidden"><span className="lunch-line block">Сытно, вкусно</span></span>
+            <span className="block overflow-hidden italic font-serif text-gold-300"><span className="lunch-line block">за 20 минут.</span></span>
+          </h2>
 
-            <ul className="lunch-list mt-12 sm:mt-16 divide-y divide-ink-900/15">
-              {items.map((l, i) => (
-                <li
-                  key={l.id}
-                  className="lunch-item group relative grid grid-cols-12 items-baseline gap-3 sm:gap-6 py-6 sm:py-8 cursor-default"
-                  data-cursor="hover"
-                >
-                  <div className="col-span-1 text-xs text-ink-700/60 font-mono tabular-nums">
-                    №{String(i + 1).padStart(2, '0')}
-                  </div>
-                  <div className="col-span-7 sm:col-span-8">
-                    <h3 className="font-serif text-fluid-xl text-ink-900 group-hover:text-brand-bordo transition-colors">
-                      {l.name.replace(/^Ланч №\d+ — /, '')}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-ink-700/85 leading-relaxed">
-                      {l.description}
-                    </p>
-                  </div>
-                  <div className="col-span-4 sm:col-span-3 text-right font-serif text-fluid-xl text-ink-900 whitespace-nowrap">
-                    {l.price} <span className="text-xs text-ink-700/70">с</span>
-                  </div>
-                  {/* Линия hover */}
-                  <div className="absolute left-0 right-0 -bottom-px h-px bg-brand-bordo scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
-                </li>
-              ))}
-            </ul>
+          <div className="mt-8 flex items-center justify-center gap-3 text-cream-300 text-sm">
+            <span className="font-mono">пн — пт</span>
+            <span className="block w-1 h-1 rounded-full bg-gold-300" />
+            <span className="font-display italic text-fluid-lg text-gold-300">13:00 → 15:00</span>
+          </div>
+
+          <p className="mt-6 text-fluid-sm text-cream-400 leading-relaxed max-w-xl mx-auto">
+            Каждый день — новый комбо: суп или салат, горячее, напиток.
+            Готовим быстро, подаём горячее. Идеальный обед для тех,
+            кто ценит время.
+          </p>
+        </div>
+
+        {/* Печатное меню */}
+        <div className="lunch-list mt-16 sm:mt-20 lg:mt-24 max-w-3xl mx-auto">
+          <div className="rule-gold mb-6" />
+          <ul>
+            {items.map((l, i) => (
+              <li
+                key={l.id}
+                className="lunch-row group relative grid grid-cols-12 items-baseline gap-3 sm:gap-6 py-7 sm:py-9 cursor-default border-b border-cream-100/10"
+                data-cursor="hover"
+              >
+                <div className="col-span-1 section-index pt-1">
+                  №{String(i + 1).padStart(2, '0')}
+                </div>
+                <div className="col-span-7 sm:col-span-8">
+                  <h3 className="font-display italic text-fluid-xl text-cream-50 group-hover:text-gold-300 transition-colors">
+                    {l.name.replace(/^Ланч №\d+ — /, '')}
+                  </h3>
+                  <p className="mt-1.5 text-fluid-sm text-cream-400 leading-relaxed">
+                    {l.description}
+                  </p>
+                </div>
+                <div className="col-span-4 sm:col-span-3 text-right font-mono text-fluid-base text-gold-300 whitespace-nowrap tabular-nums">
+                  {l.price}<span className="text-cream-500 ml-0.5">с</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="rule-gold mt-2" />
+
+          <div className="mt-8 text-center text-[0.7rem] uppercase tracking-[0.32em] text-cream-500">
+            Меняется еженедельно · уточняйте в зале
           </div>
         </div>
       </div>
+
+      <div className="rule" />
     </section>
   );
 }

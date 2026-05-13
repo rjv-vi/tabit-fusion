@@ -4,108 +4,148 @@
 
 @layer base {
   :root {
-    --bg: 245 239 230; /* cream-100 */
-    --fg: 27 20 16;    /* ink-800 */
-    --accent: 139 45 45; /* brand-bordo */
-    --gold: 200 155 90;  /* brand-gold */
+    --bg: 10 9 8;
+    --fg: 237 230 214;
+    --gold: 201 169 97;
+    --muted: 95 90 77;
   }
 
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-behavior: auto; /* handled by Lenis */
+    scroll-behavior: auto;
   }
 
   body {
-    @apply bg-cream-100 text-ink-800 font-sans;
+    @apply bg-ink-900 text-cream-100 font-sans;
     font-feature-settings: 'ss01', 'cv11';
     overflow-x: hidden;
   }
 
-  ::selection {
-    background: #8B2D2D;
-    color: #F5EFE6;
+  /* Variable font axes — premium typography */
+  .h-display, .font-display {
+    font-variation-settings: 'opsz' 144, 'SOFT' 30, 'WONK' 0;
   }
 
-  /* Кастомный скроллбар (только в десктоп) */
+  ::selection {
+    background: #C9A961;
+    color: #0A0908;
+  }
+
   @media (min-width: 1024px) {
     ::-webkit-scrollbar { width: 0; }
+  }
+
+  hr {
+    @apply border-cream-100/10;
   }
 }
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1480px] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Восемь колонок-сетка для editorial layout */
+  .grid-12 {
+    @apply grid grid-cols-12 gap-x-4 sm:gap-x-6;
   }
 
   .h-display {
-    @apply font-display tracking-tight leading-[0.95];
+    @apply font-display tracking-[-0.02em] leading-[0.95];
   }
 
   .h-serif {
-    @apply font-serif tracking-tight leading-[1.05];
+    @apply font-serif tracking-[-0.01em] leading-[1.05];
   }
 
   .eyebrow {
-    @apply text-[0.7rem] sm:text-xs uppercase tracking-[0.32em] font-medium;
+    @apply text-[0.68rem] sm:text-[0.72rem]
+           uppercase tracking-[0.28em] font-medium font-sans
+           text-cream-400;
   }
 
-  .btn-magnet {
-    @apply relative inline-flex items-center justify-center
-           overflow-hidden rounded-full px-7 py-3.5
-           text-sm font-medium uppercase tracking-[0.18em]
+  .section-index {
+    @apply font-mono text-[0.68rem] uppercase tracking-[0.2em] text-cream-500;
+  }
+
+  /* Линия-разделитель в стиле меню ресторана */
+  .rule {
+    @apply block h-px bg-cream-100/12;
+  }
+  .rule-gold {
+    @apply block h-px bg-gold-300/40;
+  }
+
+  /* Кнопки — все плоские, premium-style */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2
+           rounded-full px-7 py-3.5
+           text-[0.78rem] font-medium tracking-[0.18em] uppercase
            transition-colors duration-300 will-change-transform;
   }
-
-  .btn-primary {
-    @apply btn-magnet bg-ink-900 text-cream-100
-           hover:bg-brand-bordo;
+  .btn-gold {
+    @apply btn bg-gold-300 text-ink-900 hover:bg-cream-50;
+  }
+  .btn-ghost {
+    @apply btn border border-cream-100/20 text-cream-100 hover:bg-cream-100 hover:text-ink-900;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-2 text-cream-100 text-sm tracking-[0.16em] uppercase;
   }
 
-  .btn-outline {
-    @apply btn-magnet border border-ink-900/30 text-ink-900
-           hover:bg-ink-900 hover:text-cream-100;
+  /* Edge-to-edge секция с разделителями */
+  .section {
+    @apply relative w-full;
   }
 
-  .btn-night {
-    @apply btn-magnet bg-cream-100 text-night-900
-           hover:bg-brand-gold hover:text-night-900;
+  .section-divider {
+    @apply rule;
   }
 
-  /* Grain текстура для премиум-вида */
+  /* Гран текстура на surface */
   .grain::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
+    opacity: 0.05;
+    mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
   }
 
-  /* Underline-эффект для ссылок */
-  .link-underline {
+  /* Marquee-полоса (анимация в Tailwind config) */
+  .marquee-track {
+    @apply flex w-max items-center gap-12 whitespace-nowrap;
+  }
+
+  /* Подчёркивание-ссылка */
+  .link-u {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    transition: background-size 0.45s cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .link-underline:hover {
+  .link-u:hover {
     background-size: 100% 1px;
   }
 
-  /* Маска для текста с градиентом */
-  .text-gradient-brand {
-    background: linear-gradient(135deg, #E8A09A 0%, #E37862 30%, #D97144 50%, #C89B5A 75%, #8B2D2D 100%);
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #F6E9C7 0%, #E8D49C 30%, #C9A961 60%, #9C7E3C 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
+
+  /* Карточка surface */
+  .card {
+    @apply relative bg-ink-700 border border-cream-100/8;
+  }
 }
 
-/* Скрыть курсор на десктопе когда есть кастомный */
+/* Кастомный курсор */
 @media (hover: hover) and (pointer: fine) {
   .has-custom-cursor *,
   .has-custom-cursor {

@@ -1,138 +1,142 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-/**
- * Секция-сторителлинг с большим manifest-текстом, в котором
- * каждое слово появляется при скролле (классический GSAP-приём).
- */
+const ABOUT_IMG = 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1600&q=85&auto=format&fit=crop';
+
+const FACTS = [
+  { num: '01', title: 'Кабинки', desc: 'Приватные пространства для семьи и компаний на 6–12 человек.' },
+  { num: '02', title: 'Детская зона', desc: 'Игровая под присмотром — родители ужинают спокойно.' },
+  { num: '03', title: 'Живая музыка', desc: 'Локальные исполнители: пятница, суббота, воскресенье.' },
+  { num: '04', title: 'Халяль', desc: 'Сертифицированное меню, без алкоголя, для семей.' },
+];
+
 export function About() {
   const rootRef = useRef<HTMLElement>(null);
-  const wordsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!wordsRef.current) return;
     const ctx = gsap.context(() => {
-      const words = wordsRef.current!.querySelectorAll('.word');
-
-      gsap.set(words, { opacity: 0.12 });
-      ScrollTrigger.create({
-        trigger: wordsRef.current,
-        start: 'top 80%',
-        end: 'bottom 40%',
-        scrub: 0.8,
-        onUpdate: (self) => {
-          const total = words.length;
-          const cutoff = Math.floor(self.progress * total);
-          words.forEach((w, i) => {
-            (w as HTMLElement).style.opacity = i <= cutoff ? '1' : '0.12';
-          });
-        },
+      gsap.from('.about-eyebrow', {
+        y: 20,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.about-eyebrow', start: 'top 88%' },
       });
 
-      gsap.from('.about-meta', {
-        y: 20,
+      gsap.fromTo(
+        '.about-line',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.08,
+          scrollTrigger: { trigger: '.about-headline', start: 'top 78%' },
+        }
+      );
+
+      gsap.from('.about-img', {
+        scale: 1.1,
+        opacity: 0,
+        duration: 1.4,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.about-img', start: 'top 80%' },
+      });
+
+      gsap.from('.fact-row', {
+        y: 30,
         opacity: 0,
         duration: 0.9,
         ease: 'expo.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: '.about-meta',
-          start: 'top 85%',
-        },
+        stagger: 0.1,
+        scrollTrigger: { trigger: '.facts', start: 'top 80%' },
       });
     }, rootRef);
     return () => ctx.revert();
   }, []);
 
-  const sentence =
-    'Tabit Fusion — место, где восток встречает мир. Мы готовим халяль, любим уют и встречаем гостей как родных.';
-
   return (
     <section
       id="about"
       ref={rootRef}
-      data-mode="day"
-      className="relative bg-cream-100 py-28 sm:py-40 grain"
+      className="relative bg-ink-900 text-cream-100 overflow-hidden"
     >
-      <div className="container-x">
-        <div className="flex items-center gap-3 mb-8 sm:mb-12">
-          <span className="block h-px w-10 bg-ink-900/40" />
-          <span className="eyebrow text-ink-700">О заведении</span>
+      <div className="rule" />
+
+      <div className="container-x py-20 sm:py-28 lg:py-36">
+        <div className="grid-12 gap-y-12 lg:gap-y-0 items-end mb-14 lg:mb-20">
+          <div className="col-span-12 lg:col-span-7">
+            <div className="about-eyebrow flex items-center gap-3">
+              <span className="section-index">/01 — концепция</span>
+              <span className="rule-gold flex-1 max-w-[120px] hidden sm:block" />
+            </div>
+
+            <h2 className="about-headline mt-6 lg:mt-10 h-display text-fluid-3xl sm:text-fluid-4xl text-cream-50 max-w-[15ch]">
+              <span className="block overflow-hidden"><span className="about-line block">Восток</span></span>
+              <span className="block overflow-hidden italic font-serif text-gold-300"><span className="about-line block">встречает мир —</span></span>
+              <span className="block overflow-hidden"><span className="about-line block">мы готовим</span></span>
+              <span className="block overflow-hidden italic font-serif text-cream-100"><span className="about-line block">с любовью.</span></span>
+            </h2>
+          </div>
+
+          <div className="col-span-12 lg:col-span-5 lg:pl-8">
+            <p className="text-fluid-base text-cream-200 leading-relaxed max-w-md">
+              Мы открылись в 2020-м с простой идеей: накрыть стол так, как
+              принято в кыргызском доме — щедро, тепло, для всех. К традиционным
+              блюдам добавили японское, тайское, итальянское — и получили свой
+              fusion. Каждое блюдо — авторская версия классики.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+              <Stat n="31.4K" l="подписчиков" />
+              <Stat n="636" l="постов" />
+              <Stat n="2" l="филиала" />
+              <Stat n="5.0" l="рейтинг" gold />
+            </div>
+          </div>
         </div>
 
-        <div
-          ref={wordsRef}
-          className="h-serif text-fluid-2xl sm:text-fluid-3xl text-ink-900 max-w-5xl leading-[1.18]"
-        >
-          {sentence.split(' ').map((w, i) => (
-            <span key={i} className="word inline-block mr-[0.25em] transition-opacity duration-300">
-              {w}
-            </span>
-          ))}
-        </div>
+        <div className="grid-12 gap-y-10 lg:gap-y-16">
+          {/* Фото слева */}
+          <div className="col-span-12 lg:col-span-5">
+            <div className="about-img relative aspect-[4/5] overflow-hidden">
+              <img src={ABOUT_IMG} alt="Бар Tabit Fusion" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-cream-100">
+                <div className="eyebrow">Бар · Гоголя</div>
+                <div className="font-display italic text-fluid-lg">2020</div>
+              </div>
+            </div>
+          </div>
 
-        {/* Иконки-фичи */}
-        <div className="mt-16 sm:mt-24 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10">
-          {FEATURES.map((f, i) => (
-            <Feature key={i} {...f} />
-          ))}
+          {/* Список фактов */}
+          <div className="col-span-12 lg:col-span-7 lg:pl-12">
+            <div className="facts">
+              {FACTS.map((f, i) => (
+                <div key={f.num} className={`fact-row grid grid-cols-12 gap-4 sm:gap-6 py-6 sm:py-8 ${i === 0 ? 'border-t' : ''} border-b border-cream-100/10`}>
+                  <div className="col-span-2 section-index pt-1.5">{f.num}</div>
+                  <div className="col-span-10 sm:col-span-4">
+                    <h3 className="font-display text-fluid-xl text-cream-50">{f.title}</h3>
+                  </div>
+                  <div className="col-span-12 sm:col-span-6 text-fluid-sm text-cream-300 leading-relaxed pt-1">
+                    {f.desc}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
+      <div className="rule" />
     </section>
   );
 }
 
-const FEATURES = [
-  {
-    title: 'Кабинки',
-    text: 'Отдельные приватные пространства для семьи и компании.',
-    icon: (
-      <svg viewBox="0 0 64 64" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <rect x="6" y="22" width="52" height="28" rx="4" />
-        <path d="M6 36h52M16 22V16a4 4 0 014-4h24a4 4 0 014 4v6" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Детская зона',
-    text: 'Безопасно, весело — родители спокойно ужинают.',
-    icon: (
-      <svg viewBox="0 0 64 64" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <circle cx="32" cy="20" r="6" />
-        <path d="M20 50c0-8 5-14 12-14s12 6 12 14M16 38l4-4M48 38l-4-4" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Живая музыка',
-    text: 'Локальные музыканты по вечерам.',
-    icon: (
-      <svg viewBox="0 0 64 64" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <path d="M22 44V18l24-4v26" />
-        <circle cx="18" cy="46" r="4" />
-        <circle cx="42" cy="40" r="4" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Халяль',
-    text: 'Сертифицированное халяльное меню без алкоголя.',
-    icon: (
-      <svg viewBox="0 0 64 64" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <path d="M44 14a18 18 0 100 36 14 14 0 010-28 14 14 0 010 28" />
-        <path d="M48 32h10" />
-      </svg>
-    ),
-  },
-];
-
-function Feature({ title, text, icon }: { title: string; text: string; icon: React.ReactNode }) {
+function Stat({ n, l, gold }: { n: string; l: string; gold?: boolean }) {
   return (
-    <div className="about-meta border-t border-ink-900/15 pt-5">
-      <div className="text-ink-900">{icon}</div>
-      <div className="mt-5 font-serif text-fluid-lg text-ink-900">{title}</div>
-      <p className="mt-2 text-sm text-ink-700/85 leading-relaxed">{text}</p>
+    <div>
+      <div className={`font-display italic text-fluid-xl ${gold ? 'text-gold-300' : 'text-cream-50'}`}>{n}</div>
+      <div className="text-[0.7rem] uppercase tracking-[0.22em] text-cream-500 mt-1">{l}</div>
     </div>
   );
 }

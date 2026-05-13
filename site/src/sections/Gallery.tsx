@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GALLERY } from '../data/restaurant';
 
@@ -21,74 +20,72 @@ export function Gallery() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.gallery-h > *', {
-        y: 24,
+      gsap.from('.gal-eyebrow, .gal-filter', {
+        y: 18,
         opacity: 0,
-        duration: 0.9,
+        duration: 0.8,
         ease: 'expo.out',
-        stagger: 0.1,
-        scrollTrigger: { trigger: '.gallery-h', start: 'top 82%' },
+        stagger: 0.06,
+        scrollTrigger: { trigger: '.gal-head', start: 'top 85%' },
       });
 
-      // Parallax эффект на изображения галереи
-      const imgs = document.querySelectorAll<HTMLElement>('.gal-img');
-      imgs.forEach((img) => {
-        ScrollTrigger.create({
-          trigger: img,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-          onUpdate: (self) => {
-            gsap.set(img.querySelector('img'), {
-              yPercent: -10 + self.progress * 20,
-            });
-          },
-        });
+      gsap.set('.gal-line', { yPercent: 110 });
+      gsap.to('.gal-line', {
+        yPercent: 0,
+        duration: 1.1,
+        ease: 'expo.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: '.gal-head',
+          start: 'top 95%',
+          once: true,
+        },
       });
     }, rootRef);
     return () => ctx.revert();
-  }, [filter]);
+  }, []);
 
   return (
     <section
       id="gallery"
       ref={rootRef}
-      data-mode="night"
-      className="relative bg-night-900 text-cream-100 py-28 sm:py-40 overflow-hidden grain"
+      className="relative bg-ink-900 text-cream-100 overflow-hidden"
     >
-      <div className="absolute right-0 top-1/4 w-[36rem] h-[36rem] bg-brand-coral/10 blur-[120px] rounded-full pointer-events-none" />
-
-      <div className="container-x relative">
-        <div className="gallery-h flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12 sm:mb-16">
-          <div>
-            <div className="flex items-center gap-3 mb-6">
-              <span className="block h-px w-10 bg-brand-gold/60" />
-              <span className="eyebrow text-brand-gold">Атмосфера</span>
-            </div>
-            <h2 className="h-display text-fluid-3xl sm:text-fluid-4xl">
-              Загляните в{' '}
-              <span className="italic font-serif text-gradient-brand">наш Tabit</span>
-            </h2>
+      <div className="container-x py-20 sm:py-28 lg:py-36">
+        <div className="gal-head mb-12 sm:mb-16 lg:mb-20">
+          <div className="gal-eyebrow flex items-center gap-3">
+            <span className="section-index">/05 — атмосфера</span>
+            <span className="rule-gold flex-1 max-w-[120px] hidden sm:block" />
           </div>
 
-          <div className="flex flex-wrap gap-2 sm:gap-3">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id)}
-                data-cursor="hover"
-                className={`rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm transition-colors duration-300
-                  ${filter === f.id
-                    ? 'bg-cream-100 text-night-900'
-                    : 'border border-cream-100/15 text-cream-100/80 hover:bg-cream-100/10'}`}
-              >
-                {f.label}
-              </button>
-            ))}
+          <div className="grid-12 mt-6 lg:mt-10 items-end">
+            <div className="col-span-12 lg:col-span-7">
+              <h2 className="h-display text-fluid-3xl sm:text-fluid-4xl text-cream-50 max-w-[16ch]">
+                <span className="block overflow-hidden"><span className="gal-line block">Загляните</span></span>
+                <span className="block overflow-hidden italic font-serif text-gold-300"><span className="gal-line block">внутрь</span></span>
+                <span className="block overflow-hidden"><span className="gal-line block">нашего Tabit.</span></span>
+              </h2>
+            </div>
+            <div className="col-span-12 lg:col-span-5 lg:pl-8 mt-6 lg:mt-0 flex flex-wrap gap-2 self-end">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => setFilter(f.id)}
+                  data-cursor="hover"
+                  className={`gal-filter rounded-full px-4 sm:px-5 py-2 text-[0.78rem] tracking-[0.16em] uppercase transition-colors duration-300 ${
+                    filter === f.id
+                      ? 'bg-gold-300 text-ink-900'
+                      : 'border border-cream-100/15 text-cream-300 hover:bg-cream-100/8 hover:text-cream-100'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Masonry */}
+        {/* Masonry grid */}
         <div className="columns-2 lg:columns-3 gap-3 sm:gap-4 lg:gap-5 [column-fill:_balance]">
           {visible.map((g, i) => (
             <motion.button
@@ -101,17 +98,17 @@ export function Gallery() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
-              className="gal-img group relative mb-3 sm:mb-4 lg:mb-5 w-full break-inside-avoid overflow-hidden rounded-lg block bg-night-800"
+              className="gal-img group relative mb-3 sm:mb-4 lg:mb-5 w-full break-inside-avoid overflow-hidden block bg-ink-800"
               style={{ aspectRatio: g.ratio }}
             >
               <img
                 src={g.src}
                 alt={g.alt}
                 loading="lazy"
-                className="absolute inset-0 w-full h-[120%] object-cover transition-transform duration-700 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-night-900/70 via-night-900/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute bottom-3 left-3 right-3 text-xs uppercase tracking-[0.15em] text-cream-100 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute bottom-3 left-3 right-3 text-[10px] uppercase tracking-[0.2em] text-cream-100 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
                 {g.alt}
               </div>
             </motion.button>
@@ -119,14 +116,15 @@ export function Gallery() {
         </div>
       </div>
 
+      <div className="rule" />
+
       <Lightbox
         items={visible}
         index={lightbox}
         onClose={() => setLightbox(null)}
         onNav={(d) => {
           if (lightbox === null) return;
-          const n = (lightbox + d + visible.length) % visible.length;
-          setLightbox(n);
+          setLightbox((lightbox + d + visible.length) % visible.length);
         }}
       />
     </section>
@@ -166,7 +164,7 @@ function Lightbox({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[95] bg-night-900/95 backdrop-blur-md flex items-center justify-center"
+          className="fixed inset-0 z-[95] bg-ink-950/96 backdrop-blur-md flex items-center justify-center"
           onClick={onClose}
         >
           <button
@@ -174,7 +172,7 @@ function Lightbox({
               e.stopPropagation();
               onNav(-1);
             }}
-            className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-cream-100/10 hover:bg-cream-100 hover:text-night-900 text-cream-100 transition flex items-center justify-center"
+            className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-cream-100/8 hover:bg-gold-300 hover:text-ink-900 text-cream-100 transition flex items-center justify-center"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="1.5" />
@@ -185,7 +183,7 @@ function Lightbox({
               e.stopPropagation();
               onNav(1);
             }}
-            className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-cream-100/10 hover:bg-cream-100 hover:text-night-900 text-cream-100 transition flex items-center justify-center"
+            className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-cream-100/8 hover:bg-gold-300 hover:text-ink-900 text-cream-100 transition flex items-center justify-center"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="1.5" />
@@ -201,12 +199,8 @@ function Lightbox({
             className="relative max-w-[92vw] max-h-[85vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={items[index].src}
-              alt={items[index].alt}
-              className="max-w-[92vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
-            />
-            <div className="absolute bottom-3 left-3 text-xs sm:text-sm text-cream-100/90 bg-night-900/60 backdrop-blur px-3 py-1.5 rounded-full">
+            <img src={items[index].src} alt={items[index].alt} className="max-w-[92vw] max-h-[85vh] object-contain" />
+            <div className="absolute bottom-3 left-3 text-xs sm:text-sm text-cream-100/90 bg-ink-900/70 backdrop-blur px-3 py-1.5 rounded-full">
               {items[index].alt} · {index + 1} / {items.length}
             </div>
           </motion.div>

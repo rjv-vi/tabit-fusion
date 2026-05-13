@@ -32,8 +32,7 @@ const BADGE_LABEL: Record<NonNullable<import('../data/restaurant').Dish['badge']
 
 export function Menu() {
   const [active, setActive] = useState<MenuCategory>('all');
-  const headRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
 
   const dishes = useMemo(
     () => (active === 'all' ? MENU : MENU.filter((d) => d.category === active)),
@@ -42,147 +41,130 @@ export function Menu() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Заголовок — split на буквы
-      const heading = headRef.current?.querySelector('.menu-heading');
-      if (heading) {
-        gsap.from(heading.querySelectorAll('.char'), {
-          yPercent: 100,
-          opacity: 0,
-          duration: 0.9,
+      gsap.from('.menu-eyebrow, .menu-cat', {
+        y: 18,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'expo.out',
+        stagger: 0.06,
+        scrollTrigger: { trigger: '.menu-head', start: 'top 85%' },
+      });
+
+      gsap.fromTo(
+        '.menu-line',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1.1,
           ease: 'expo.out',
-          stagger: 0.025,
-          scrollTrigger: {
-            trigger: heading,
-            start: 'top 80%',
-          },
-        });
-      }
-
-      gsap.from('.menu-eyebrow, .menu-desc', {
-        y: 20,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'expo.out',
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: headRef.current,
-          start: 'top 80%',
-        },
-      });
-
-      gsap.from('.menu-filter', {
-        y: 14,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'expo.out',
-        stagger: 0.05,
-        scrollTrigger: {
-          trigger: '.menu-filter-row',
-          start: 'top 85%',
-        },
-      });
-    });
+          stagger: 0.08,
+          scrollTrigger: { trigger: '.menu-head', start: 'top 78%' },
+        }
+      );
+    }, rootRef);
     return () => ctx.revert();
   }, []);
 
   return (
     <section
       id="menu"
-      data-mode="night"
-      className="relative bg-night-900 text-cream-100 py-28 sm:py-40 overflow-hidden grain"
+      ref={rootRef}
+      className="relative bg-ink-900 text-cream-100 overflow-hidden"
     >
-      {/* Орнаментальные свечения */}
-      <div className="absolute -left-32 top-0 w-[40rem] h-[40rem] bg-brand-bordo/15 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute -right-32 bottom-0 w-[40rem] h-[40rem] bg-brand-gold/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="container-x pt-20 sm:pt-28 lg:pt-36 pb-16 sm:pb-24">
+        {/* Шапка */}
+        <div className="menu-head mb-12 sm:mb-16 lg:mb-20">
+          <div className="flex items-center gap-3 menu-eyebrow">
+            <span className="section-index">/02 — карта блюд</span>
+            <span className="rule-gold flex-1 max-w-[120px] hidden sm:block" />
+          </div>
 
-      <div className="container-x relative">
-        <div ref={headRef} className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12 sm:mb-16">
-          <div>
-            <div className="menu-eyebrow flex items-center gap-3 mb-6">
-              <span className="block h-px w-10 bg-brand-gold/60" />
-              <span className="eyebrow text-brand-gold">Меню · Fusion</span>
+          <div className="grid-12 mt-6 lg:mt-10 items-end">
+            <div className="col-span-12 lg:col-span-7">
+              <h2 className="h-display text-fluid-3xl sm:text-fluid-4xl text-cream-50 max-w-[14ch]">
+                <span className="block overflow-hidden"><span className="menu-line block">Кухня</span></span>
+                <span className="block overflow-hidden italic font-serif text-gold-300"><span className="menu-line block">без границ.</span></span>
+              </h2>
             </div>
-            <h2 className="menu-heading h-display text-fluid-3xl sm:text-fluid-4xl">
-              {'Кухня без границ'.split(' ').map((word, wi) => (
-                <span key={wi} className="inline-block whitespace-nowrap">
-                  {word.split('').map((c, ci) => (
-                    <span key={ci} className="char inline-block">
-                      {c}
-                    </span>
-                  ))}
-                  {wi < 2 && <span className="inline-block">&nbsp;</span>}
-                </span>
-              ))}
-            </h2>
-            <p className="menu-desc mt-6 max-w-md text-cream-100/70 text-fluid-sm leading-relaxed">
-              От узбекского плова до японской лапши, от тайского
-              том ям до итальянской пасты — мы соединяем традиции и
-              экспериментируем со вкусом.
-            </p>
+            <div className="col-span-12 lg:col-span-5 lg:pl-8 mt-6 lg:mt-0">
+              <p className="text-fluid-sm text-cream-300 leading-relaxed max-w-md">
+                От узбекского плова до японского удона, от тайского том ям
+                до итальянской пасты. {MENU.length} авторских позиций — каждая
+                как небольшое путешествие по континентам.
+              </p>
+            </div>
           </div>
 
           {/* Категории */}
-          <div className="menu-filter-row flex flex-wrap gap-2 sm:gap-3 lg:max-w-[55%] lg:justify-end">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setActive(c.id)}
-                data-cursor="hover"
-                className={`menu-filter relative rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm transition-colors duration-300
-                  ${active === c.id
-                    ? 'bg-cream-100 text-night-900'
-                    : 'bg-cream-100/0 text-cream-100/80 border border-cream-100/15 hover:bg-cream-100/10'}`}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div className="mt-10 sm:mt-14 flex flex-wrap items-center gap-x-2 gap-y-2 border-y border-cream-100/10 py-5 -mx-2 sm:-mx-3 px-2 sm:px-3">
+            {CATEGORIES.map((c) => {
+              const isActive = c.id === active;
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => setActive(c.id)}
+                  data-cursor="hover"
+                  className={`menu-cat group relative px-3 sm:px-4 py-2 text-[0.78rem] sm:text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-300 ${
+                    isActive ? 'text-gold-300' : 'text-cream-300 hover:text-cream-100'
+                  }`}
+                >
+                  {c.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="cat-underline"
+                      className="absolute left-3 right-3 sm:left-4 sm:right-4 -bottom-[21px] h-px bg-gold-300"
+                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Grid карточек */}
-        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+        {/* Сетка карточек */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-6 gap-y-12 sm:gap-y-16">
           <AnimatePresence mode="popLayout">
             {dishes.map((d, i) => (
               <motion.article
                 key={d.id}
                 layout
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.5, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.55, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
                 data-cursor="view"
                 data-cursor-label="блюдо"
-                className="group relative bg-night-800/60 border border-cream-100/5 rounded-2xl overflow-hidden hover:border-brand-gold/30 transition-colors"
+                className="group relative"
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="relative aspect-[4/5] overflow-hidden mb-5 bg-ink-800">
                   <img
                     src={DISH_IMAGES[d.id]}
                     alt={d.name}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-night-900/90 via-night-900/10 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 via-transparent to-transparent" />
                   {d.badge && (
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.18em] bg-brand-bordo text-cream-100">
+                    <span className="absolute top-3 left-3 px-3 py-1 text-[10px] uppercase tracking-[0.18em] bg-gold-300 text-ink-900 font-medium">
                       {BADGE_LABEL[d.badge]}
                     </span>
                   )}
-                  {d.tag && (
-                    <span className="absolute bottom-3 left-3 text-[10px] uppercase tracking-[0.2em] text-cream-100/80">
-                      {d.tag}
-                    </span>
-                  )}
+                  <div className="absolute bottom-3 left-3 eyebrow text-cream-200">
+                    {d.tag}
+                  </div>
                 </div>
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <h3 className="font-serif text-fluid-lg leading-tight">
+
+                <div>
+                  <div className="flex items-baseline justify-between gap-3 border-b border-cream-100/10 pb-3">
+                    <h3 className="font-display italic text-fluid-lg text-cream-50 leading-tight">
                       {d.name}
                     </h3>
-                    <div className="shrink-0 font-serif text-fluid-lg text-brand-gold whitespace-nowrap">
-                      {d.price} <span className="text-xs text-cream-100/60">с</span>
+                    <div className="font-mono text-sm text-gold-300 whitespace-nowrap tabular-nums">
+                      {d.price}<span className="text-cream-500 ml-0.5">с</span>
                     </div>
                   </div>
-                  <p className="mt-3 text-sm text-cream-100/65 leading-relaxed">
+                  <p className="mt-3 text-fluid-sm text-cream-400 leading-relaxed">
                     {d.description}
                   </p>
                 </div>
@@ -191,8 +173,8 @@ export function Menu() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-14 text-center text-xs uppercase tracking-[0.3em] text-cream-100/40">
-          {dishes.length} из {MENU.length} позиций — полное меню в заведении
+        <div className="mt-16 text-center text-[0.7rem] uppercase tracking-[0.32em] text-cream-500">
+          {dishes.length} из {MENU.length} позиций · полное меню в&nbsp;заведении
         </div>
       </div>
     </section>

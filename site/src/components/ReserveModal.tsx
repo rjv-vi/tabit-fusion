@@ -39,7 +39,6 @@ export function ReserveModal({ open, onClose }: Props) {
     };
   }, [open, onClose]);
 
-  // Завтра как дефолтная дата
   useEffect(() => {
     if (!date) {
       const d = new Date();
@@ -72,7 +71,7 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-[90] bg-night-900/85 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] bg-ink-950/90 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -87,29 +86,28 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 20, opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-2xl bg-cream-100 rounded-2xl overflow-hidden pointer-events-auto shadow-2xl"
+              className="relative w-full max-w-2xl bg-ink-700 border border-cream-100/10 overflow-hidden pointer-events-auto"
             >
               <button
                 onClick={onClose}
                 aria-label="Закрыть"
-                className="absolute top-5 right-5 w-9 h-9 rounded-full border border-ink-900/15 hover:bg-ink-900 hover:text-cream-100 transition flex items-center justify-center"
+                className="absolute top-5 right-5 w-9 h-9 rounded-full border border-cream-100/20 text-cream-100 hover:bg-gold-300 hover:text-ink-900 hover:border-gold-300 transition flex items-center justify-center"
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.4" />
                 </svg>
               </button>
 
-              <div className="px-6 sm:px-10 pt-10 pb-8 bg-gradient-to-br from-cream-100 to-cream-50">
-                <div className="eyebrow text-brand-bordo">Бронирование</div>
-                <h3 className="mt-3 h-display text-fluid-2xl text-ink-900">
-                  Забронируем
+              <div className="px-6 sm:px-10 pt-10 pb-8 border-b border-cream-100/10">
+                <div className="text-[0.7rem] uppercase tracking-[0.32em] text-gold-300">Бронирование</div>
+                <h3 className="mt-3 h-display text-fluid-2xl text-cream-50">
+                  Накроем
                   <br />
-                  <span className="italic font-serif text-gradient-brand">ваш стол</span>
+                  <span className="italic font-serif text-gold-300">ваш стол</span>
                 </h3>
               </div>
 
-              <form onSubmit={submit} className="px-6 sm:px-10 pb-8 sm:pb-10 space-y-6">
-                {/* Филиал */}
+              <form onSubmit={submit} className="px-6 sm:px-10 py-8 sm:py-10 space-y-6 text-cream-100">
                 <Group label="Филиал">
                   <div className="grid grid-cols-2 gap-2">
                     {BRANCHES.map((b) => (
@@ -117,21 +115,19 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                         key={b.id}
                         type="button"
                         onClick={() => setBranch(b.id)}
-                        className={`p-3 rounded-xl border text-left transition
-                          ${branch === b.id
-                            ? 'border-ink-900 bg-ink-900 text-cream-100'
-                            : 'border-ink-900/15 hover:border-ink-900/40'}`}
+                        className={`p-3 text-left transition ${
+                          branch === b.id
+                            ? 'border border-gold-300 bg-gold-300/8 text-cream-50'
+                            : 'border border-cream-100/15 text-cream-200 hover:border-cream-100/40'
+                        }`}
                       >
                         <div className="text-sm font-medium">{b.title}</div>
-                        <div className={`text-xs mt-0.5 ${branch === b.id ? 'text-cream-100/70' : 'text-ink-700/70'}`}>
-                          {b.address}
-                        </div>
+                        <div className="text-xs mt-0.5 text-cream-400">{b.address}</div>
                       </button>
                     ))}
                   </div>
                 </Group>
 
-                {/* Дата + время + гостей */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <Group label="Дата">
                     <input
@@ -140,14 +136,14 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                       value={date}
                       min={new Date().toISOString().slice(0, 10)}
                       onChange={(e) => setDate(e.target.value)}
-                      className="w-full h-11 px-3 rounded-xl border border-ink-900/15 bg-cream-50 text-ink-900 focus:outline-none focus:border-ink-900 transition"
+                      className="w-full h-11 px-3 bg-ink-900 border border-cream-100/15 text-cream-100 focus:outline-none focus:border-gold-300 transition"
                     />
                   </Group>
                   <Group label="Время">
                     <select
                       value={time}
                       onChange={(e) => setTime(e.target.value)}
-                      className="w-full h-11 px-3 rounded-xl border border-ink-900/15 bg-cream-50 text-ink-900 focus:outline-none focus:border-ink-900 transition appearance-none"
+                      className="w-full h-11 px-3 bg-ink-900 border border-cream-100/15 text-cream-100 focus:outline-none focus:border-gold-300 transition appearance-none"
                     >
                       {TIMES.map((t) => (
                         <option key={t} value={t}>
@@ -157,19 +153,18 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                     </select>
                   </Group>
                   <Group label="Гостей">
-                    <div className="flex items-center gap-1 h-11 px-2 rounded-xl border border-ink-900/15 bg-cream-50">
-                      <button type="button" className="w-8 h-8 rounded-lg hover:bg-ink-900/5 text-lg" onClick={() => setGuests(Math.max(1, guests - 1))}>
+                    <div className="flex items-center gap-1 h-11 px-2 bg-ink-900 border border-cream-100/15">
+                      <button type="button" className="w-8 h-8 hover:bg-cream-100/8 text-lg" onClick={() => setGuests(Math.max(1, guests - 1))}>
                         −
                       </button>
                       <div className="flex-1 text-center tabular-nums">{guests}</div>
-                      <button type="button" className="w-8 h-8 rounded-lg hover:bg-ink-900/5 text-lg" onClick={() => setGuests(Math.min(20, guests + 1))}>
+                      <button type="button" className="w-8 h-8 hover:bg-cream-100/8 text-lg" onClick={() => setGuests(Math.min(20, guests + 1))}>
                         +
                       </button>
                     </div>
                   </Group>
                 </div>
 
-                {/* Зона */}
                 <Group label="Зона">
                   <div className="grid grid-cols-2 gap-2">
                     {ZONES.map((z) => (
@@ -177,19 +172,19 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                         key={z.id}
                         type="button"
                         onClick={() => setZone(z.id)}
-                        className={`p-3 rounded-xl border text-left transition
-                          ${zone === z.id
-                            ? 'border-brand-bordo bg-brand-bordo/5'
-                            : 'border-ink-900/15 hover:border-ink-900/40'}`}
+                        className={`p-3 text-left transition ${
+                          zone === z.id
+                            ? 'border border-gold-300 bg-gold-300/8 text-cream-50'
+                            : 'border border-cream-100/15 text-cream-200 hover:border-cream-100/40'
+                        }`}
                       >
-                        <div className="text-sm font-medium text-ink-900">{z.label}</div>
-                        <div className="text-xs mt-0.5 text-ink-700/70">{z.desc}</div>
+                        <div className="text-sm font-medium">{z.label}</div>
+                        <div className="text-xs mt-0.5 text-cream-400">{z.desc}</div>
                       </button>
                     ))}
                   </div>
                 </Group>
 
-                {/* Контакты */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Group label="Имя">
                     <input
@@ -198,7 +193,7 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Как к вам обращаться"
-                      className="w-full h-11 px-3 rounded-xl border border-ink-900/15 bg-cream-50 text-ink-900 placeholder-ink-700/40 focus:outline-none focus:border-ink-900 transition"
+                      className="w-full h-11 px-3 bg-ink-900 border border-cream-100/15 text-cream-100 placeholder-cream-500 focus:outline-none focus:border-gold-300 transition"
                     />
                   </Group>
                   <Group label="Телефон">
@@ -208,7 +203,7 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+996 ___ __ __ __"
-                      className="w-full h-11 px-3 rounded-xl border border-ink-900/15 bg-cream-50 text-ink-900 placeholder-ink-700/40 focus:outline-none focus:border-ink-900 transition"
+                      className="w-full h-11 px-3 bg-ink-900 border border-cream-100/15 text-cream-100 placeholder-cream-500 focus:outline-none focus:border-gold-300 transition"
                     />
                   </Group>
                 </div>
@@ -219,20 +214,17 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
                     onChange={(e) => setComment(e.target.value)}
                     rows={2}
                     placeholder="День рождения, особые пожелания и т.д."
-                    className="w-full px-3 py-2.5 rounded-xl border border-ink-900/15 bg-cream-50 text-ink-900 placeholder-ink-700/40 focus:outline-none focus:border-ink-900 transition resize-none"
+                    className="w-full px-3 py-2.5 bg-ink-900 border border-cream-100/15 text-cream-100 placeholder-cream-500 focus:outline-none focus:border-gold-300 transition resize-none"
                   />
                 </Group>
 
-                <button
-                  type="submit"
-                  className="w-full btn-primary py-4 text-xs"
-                >
+                <button type="submit" className="w-full btn-gold py-4">
                   Отправить заявку в WhatsApp
                 </button>
 
-                <p className="text-xs text-ink-700/60 text-center leading-relaxed">
+                <p className="text-xs text-cream-400 text-center leading-relaxed">
                   Заявка откроется в WhatsApp с готовым сообщением. Администратор
-                  подтвердит бронь в ответном сообщении в течение нескольких минут.
+                  подтвердит бронь в течение нескольких минут.
                 </p>
               </form>
             </motion.div>
@@ -246,7 +238,7 @@ ${comment ? `▸ Комментарий: ${comment}` : ''}`;
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <div className="eyebrow text-ink-700/70 mb-2">{label}</div>
+      <div className="text-[0.7rem] uppercase tracking-[0.22em] text-cream-400 mb-2">{label}</div>
       {children}
     </label>
   );

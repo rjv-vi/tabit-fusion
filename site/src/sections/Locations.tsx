@@ -2,34 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { BRANCHES, type Branch } from '../data/restaurant';
 
-/**
- * Секция с двумя филиалами и стилизованной интерактивной картой.
- * Карта — кастомный SVG-стилизованный фрагмент Бишкека, где можно
- * клацать по маркерам и переключать активный филиал. Это решение
- * НАМНОГО красивее обычной Google Map iframe и работает офлайн.
- */
 export function Locations() {
   const rootRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState<Branch>(BRANCHES[0]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.loc-h > *', {
-        y: 24,
+      gsap.from('.loc-eyebrow', {
+        y: 18,
         opacity: 0,
-        duration: 0.9,
+        duration: 0.8,
         ease: 'expo.out',
-        stagger: 0.1,
-        scrollTrigger: { trigger: '.loc-h', start: 'top 80%' },
+        scrollTrigger: { trigger: '.loc-eyebrow', start: 'top 88%' },
       });
+
+      gsap.fromTo(
+        '.loc-line',
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          stagger: 0.08,
+          scrollTrigger: { trigger: '.loc-head', start: 'top 78%' },
+        }
+      );
+
       gsap.from('.loc-card', {
         y: 30,
         opacity: 0,
         duration: 0.9,
         ease: 'expo.out',
-        stagger: 0.15,
+        stagger: 0.12,
         scrollTrigger: { trigger: '.loc-cards', start: 'top 78%' },
       });
+
       gsap.from('.loc-map', {
         scale: 1.05,
         opacity: 0,
@@ -45,25 +52,43 @@ export function Locations() {
     <section
       id="locations"
       ref={rootRef}
-      data-mode="day"
-      className="relative bg-cream-100 py-28 sm:py-40 grain overflow-hidden"
+      className="relative bg-ink-900 text-cream-100 overflow-hidden"
     >
-      <div className="container-x">
-        <div className="loc-h max-w-2xl">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="block h-px w-10 bg-ink-900/40" />
-            <span className="eyebrow text-ink-700">Филиалы</span>
+      <div className="container-x py-20 sm:py-28 lg:py-36">
+        <div className="loc-head mb-12 lg:mb-16">
+          <div className="loc-eyebrow flex items-center gap-3">
+            <span className="section-index">/04 — филиалы</span>
+            <span className="rule-gold flex-1 max-w-[120px] hidden sm:block" />
           </div>
-          <h2 className="h-display text-fluid-3xl sm:text-fluid-4xl text-ink-900">
-            <span>Два уютных</span>{' '}
-            <span className="italic font-serif text-gradient-brand">адреса</span>
-            <br />в самом сердце Бишкека
-          </h2>
+
+          <div className="grid-12 mt-6 lg:mt-10 items-end">
+            <div className="col-span-12 lg:col-span-7">
+              <h2 className="h-display text-fluid-3xl sm:text-fluid-4xl text-cream-50 max-w-[16ch]">
+                <span className="block overflow-hidden"><span className="loc-line block">Два уютных</span></span>
+                <span className="block overflow-hidden italic font-serif text-gold-300"><span className="loc-line block">адреса в&nbsp;центре</span></span>
+                <span className="block overflow-hidden"><span className="loc-line block">Бишкека.</span></span>
+              </h2>
+            </div>
+            <div className="col-span-12 lg:col-span-5 lg:pl-8 mt-6 lg:mt-0">
+              <p className="text-fluid-sm text-cream-300 leading-relaxed max-w-md">
+                Один — в самом центре, другой — в спальном районе.
+                Оба с одной кухней, одинаковым уютом и кабинками.
+                Открыты семь дней в неделю.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Карты-карточки */}
-          <div className="lg:col-span-5 loc-cards space-y-4 sm:space-y-5">
+        <div className="grid-12 gap-y-8 lg:gap-y-0 items-stretch">
+          {/* Карта */}
+          <div className="col-span-12 lg:col-span-7">
+            <div className="loc-map relative aspect-[4/3] sm:aspect-[5/4] lg:aspect-[6/5] overflow-hidden bg-ink-950">
+              <StylizedMap active={active} onPick={setActive} />
+            </div>
+          </div>
+
+          {/* Карточки филиалов */}
+          <div className="col-span-12 lg:col-span-5 lg:pl-8 loc-cards space-y-4 sm:space-y-5">
             {BRANCHES.map((b) => {
               const isActive = b.id === active.id;
               return (
@@ -72,48 +97,41 @@ export function Locations() {
                   type="button"
                   onClick={() => setActive(b)}
                   data-cursor="hover"
-                  className={`loc-card group block w-full text-left rounded-2xl p-6 sm:p-7 transition-all duration-500
-                    ${isActive
-                      ? 'bg-ink-900 text-cream-100'
-                      : 'bg-cream-50 text-ink-900 hover:bg-cream-200/60'}`}
+                  className={`loc-card group block w-full text-left p-6 sm:p-7 transition-colors duration-500
+                    ${isActive ? 'bg-ink-700 border border-gold-300/40' : 'bg-ink-900 border border-cream-100/10 hover:bg-ink-800'}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <div className={`eyebrow ${isActive ? 'text-brand-gold' : 'text-ink-700/70'}`}>
-                        Филиал
+                      <div className={`eyebrow ${isActive ? 'text-gold-300' : 'text-cream-400'}`}>
+                        Филиал · {b.id === 'gogolya' ? '01' : '02'}
                       </div>
-                      <h3 className="mt-1 h-display text-fluid-2xl">
+                      <h3 className="mt-2 font-display italic text-fluid-2xl text-cream-50">
                         {b.title}
                       </h3>
                     </div>
-                    <div className={`transition-transform duration-500 ${isActive ? 'translate-x-1 -translate-y-1' : ''}`}>
-                      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                        <path
-                          d="M10 22L22 10M22 10H12M22 10V20"
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                          strokeLinecap="square"
-                        />
+                    <span className={`shrink-0 transition-transform duration-500 ${isActive ? 'translate-x-1 -translate-y-1 text-gold-300' : 'text-cream-500'}`}>
+                      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                        <path d="M10 22L22 10M22 10H12M22 10V20" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
                       </svg>
-                    </div>
+                    </span>
                   </div>
 
-                  <dl className={`mt-6 grid grid-cols-2 gap-x-4 gap-y-3 text-sm ${isActive ? 'text-cream-100/80' : 'text-ink-700/85'}`}>
+                  <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div>
-                      <dt className="eyebrow text-[10px] opacity-60 mb-1">Адрес</dt>
-                      <dd>{b.address}</dd>
+                      <dt className="text-[0.65rem] uppercase tracking-[0.22em] text-cream-500 mb-1">Адрес</dt>
+                      <dd className="text-cream-100">{b.address}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-[10px] opacity-60 mb-1">Район</dt>
-                      <dd>{b.district}</dd>
+                      <dt className="text-[0.65rem] uppercase tracking-[0.22em] text-cream-500 mb-1">Часы</dt>
+                      <dd className="text-cream-100 font-mono">{b.hours}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-[10px] opacity-60 mb-1">Часы</dt>
-                      <dd>{b.hours}</dd>
+                      <dt className="text-[0.65rem] uppercase tracking-[0.22em] text-cream-500 mb-1">Район</dt>
+                      <dd className="text-cream-300">{b.district}</dd>
                     </div>
                     <div>
-                      <dt className="eyebrow text-[10px] opacity-60 mb-1">Телефон</dt>
-                      <dd>{b.phone}</dd>
+                      <dt className="text-[0.65rem] uppercase tracking-[0.22em] text-cream-500 mb-1">Тел.</dt>
+                      <dd className="text-cream-100 font-mono text-xs">{b.phone}</dd>
                     </div>
                   </dl>
 
@@ -122,7 +140,7 @@ export function Locations() {
                       <a
                         href={`tel:${b.phoneRaw}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream-100/10 hover:bg-cream-100 hover:text-ink-900 transition"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream-100/8 hover:bg-cream-100 hover:text-ink-900 transition uppercase tracking-[0.18em]"
                       >
                         Позвонить
                       </a>
@@ -131,7 +149,7 @@ export function Locations() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-gold text-night-900 hover:bg-cream-100 transition"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-300 text-ink-900 hover:bg-cream-50 transition uppercase tracking-[0.18em]"
                       >
                         Маршрут →
                       </a>
@@ -141,41 +159,32 @@ export function Locations() {
               );
             })}
           </div>
-
-          {/* Стилизованная карта */}
-          <div className="lg:col-span-7 loc-map relative aspect-[4/3] sm:aspect-[5/4] lg:aspect-square rounded-2xl overflow-hidden bg-ink-900">
-            <StylizedMap active={active} onPick={setActive} />
-          </div>
         </div>
       </div>
+
+      <div className="rule" />
     </section>
   );
 }
 
-/**
- * Кастомная SVG-карта с абстрактным паттерном улиц и интерактивными
- * маркерами филиалов. Не загружает внешние тайлы — выглядит как
- * дизайнерская иллюстрация.
- */
 function StylizedMap({ active, onPick }: { active: Branch; onPick: (b: Branch) => void }) {
-  // Координаты пинов в SVG-сетке 0..100
   const pins = [
-    { branch: BRANCHES[0], x: 38, y: 42 }, // центр
-    { branch: BRANCHES[1], x: 68, y: 70 }, // 5 мкр
+    { branch: BRANCHES[0], x: 38, y: 42 },
+    { branch: BRANCHES[1], x: 68, y: 70 },
   ];
 
   return (
     <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#15100B" />
-          <stop offset="100%" stopColor="#0E0A07" />
-        </linearGradient>
+        <radialGradient id="mapBg" cx="50%" cy="40%" r="80%">
+          <stop offset="0%" stopColor="#1F1A14" />
+          <stop offset="100%" stopColor="#070605" />
+        </radialGradient>
         <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.18" fill="#F5EFE6" opacity="0.08" />
+          <circle cx="1" cy="1" r="0.16" fill="#C9A961" opacity="0.13" />
         </pattern>
         <filter id="glow">
-          <feGaussianBlur stdDeviation="1" result="blur" />
+          <feGaussianBlur stdDeviation="0.6" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
@@ -187,7 +196,7 @@ function StylizedMap({ active, onPick }: { active: Branch; onPick: (b: Branch) =
       <rect width="100" height="100" fill="url(#dots)" />
 
       {/* Стилизованные «улицы» */}
-      <g stroke="#C89B5A" strokeOpacity="0.18" strokeWidth="0.2" fill="none">
+      <g stroke="#C9A961" strokeOpacity="0.18" strokeWidth="0.18" fill="none">
         <path d="M 0 30 Q 30 35 50 32 T 100 28" />
         <path d="M 0 55 Q 25 50 55 58 T 100 52" />
         <path d="M 0 75 Q 30 78 60 72 T 100 80" />
@@ -197,69 +206,49 @@ function StylizedMap({ active, onPick }: { active: Branch; onPick: (b: Branch) =
       </g>
 
       {/* Парки/блоки */}
-      <g fill="#C89B5A" opacity="0.06">
-        <rect x="10" y="38" width="14" height="10" rx="1" />
-        <rect x="58" y="20" width="10" height="14" rx="1" />
-        <rect x="72" y="48" width="16" height="12" rx="1" />
-        <rect x="22" y="68" width="12" height="10" rx="1" />
+      <g fill="#C9A961" opacity="0.05">
+        <rect x="10" y="38" width="14" height="10" />
+        <rect x="58" y="20" width="10" height="14" />
+        <rect x="72" y="48" width="16" height="12" />
+        <rect x="22" y="68" width="12" height="10" />
       </g>
 
-      {/* Соединительная линия между филиалами */}
+      {/* Соединительная пунктирная линия */}
       <path
         d={`M ${pins[0].x} ${pins[0].y} Q ${(pins[0].x + pins[1].x) / 2} ${pins[0].y - 5} ${pins[1].x} ${pins[1].y}`}
-        stroke="#D97144"
+        stroke="#C9A961"
         strokeWidth="0.3"
-        strokeDasharray="1 1"
+        strokeDasharray="0.8 0.8"
         fill="none"
-        opacity="0.6"
+        opacity="0.7"
       />
 
       {/* Маркеры */}
       {pins.map((p) => {
         const isActive = p.branch.id === active.id;
         return (
-          <g
-            key={p.branch.id}
-            transform={`translate(${p.x} ${p.y})`}
-            style={{ cursor: 'pointer' }}
-            onClick={() => onPick(p.branch)}
-          >
+          <g key={p.branch.id} transform={`translate(${p.x} ${p.y})`} style={{ cursor: 'pointer' }} onClick={() => onPick(p.branch)}>
             {isActive && (
               <>
-                <circle r="6" fill="#D97144" opacity="0.15">
+                <circle r="6" fill="#C9A961" opacity="0.18">
                   <animate attributeName="r" from="3" to="8" dur="2s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" from="0.45" to="0" dur="2s" repeatCount="indefinite" />
                 </circle>
-                <circle r="4" fill="#D97144" opacity="0.25" />
+                <circle r="3.5" fill="#C9A961" opacity="0.3" />
               </>
             )}
-            <circle
-              r={isActive ? 1.8 : 1.2}
-              fill={isActive ? '#F5EFE6' : '#C89B5A'}
-              stroke={isActive ? '#D97144' : 'none'}
-              strokeWidth="0.5"
-              filter="url(#glow)"
-            />
-            <text
-              y="-3"
-              textAnchor="middle"
-              fontSize="2.4"
-              fontFamily="Inter"
-              fontWeight="500"
-              fill={isActive ? '#F5EFE6' : '#C89B5A'}
-              opacity="0.95"
-            >
+            <circle r={isActive ? 1.6 : 1.2} fill={isActive ? '#FAF6EC' : '#C9A961'} stroke={isActive ? '#C9A961' : 'none'} strokeWidth="0.6" filter="url(#glow)" />
+            <text y="-3" textAnchor="middle" fontSize="2.2" fontFamily="Manrope" fontWeight="500" fill={isActive ? '#FAF6EC' : '#C9A961'} opacity="0.95">
               {p.branch.title}
             </text>
           </g>
         );
       })}
 
-      {/* Подпись Бишкек */}
-      <text x="5" y="95" fontSize="2.2" fontFamily="Inter" letterSpacing="0.4" fill="#F5EFE6" opacity="0.4">
+      <text x="5" y="95" fontSize="2" fontFamily="Manrope" letterSpacing="0.5" fill="#EDE6D6" opacity="0.4">
         BISHKEK · KG
       </text>
-      <text x="95" y="6" fontSize="2" textAnchor="end" fontFamily="Inter" letterSpacing="0.3" fill="#F5EFE6" opacity="0.3">
+      <text x="95" y="6" fontSize="1.8" textAnchor="end" fontFamily="Manrope" letterSpacing="0.4" fill="#EDE6D6" opacity="0.3">
         N 42°52′ · E 74°36′
       </text>
     </svg>

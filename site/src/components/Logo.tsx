@@ -1,27 +1,18 @@
 import { type SVGProps } from 'react';
 
 interface LogoProps extends SVGProps<SVGSVGElement> {
-  /** Размер в px */
   size?: number;
-  /** Цвет основной заливки центра (кремовый по умолчанию) */
-  inner?: string;
-  /** Цвет текста "Tabit" / "fusion kitchen" */
-  text?: string;
-  /** Скрыть градиентную рамку (только текст в круге) */
-  flat?: boolean;
+  /** Цвет текста (gold по умолчанию) */
+  color?: string;
 }
 
 /**
- * Логотип Tabit fusion kitchen.
- * Воссоздан в SVG по скриншоту профиля Instagram: круг с градиентной
- * рамкой (rose → coral → ember → gold), внутри кремовая заливка
- * и две строки текста — «Tabit» курсивом и «fusion kitchen» мелко.
+ * Эмблема Tabit fusion kitchen — золотой круг с тонкой
+ * рамкой, в духе вывесок премиум-ресторанов.
  */
 export function Logo({
   size = 120,
-  inner = '#F5EFE6',
-  text = '#1B1410',
-  flat = false,
+  color = '#C9A961',
   ...rest
 }: LogoProps) {
   return (
@@ -33,52 +24,38 @@ export function Logo({
       aria-label="Tabit fusion kitchen"
       {...rest}
     >
-      <defs>
-        <linearGradient id="tabitRing" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#E8A09A" />
-          <stop offset="30%" stopColor="#E37862" />
-          <stop offset="55%" stopColor="#D97144" />
-          <stop offset="80%" stopColor="#C89B5A" />
-          <stop offset="100%" stopColor="#8B2D2D" />
-        </linearGradient>
-      </defs>
+      <circle cx="100" cy="100" r="98" fill="none" stroke={color} strokeWidth="0.6" opacity="0.45" />
+      <circle cx="100" cy="100" r="92" fill="none" stroke={color} strokeWidth="0.4" opacity="0.3" />
 
-      {!flat && (
-        <circle cx="100" cy="100" r="96" fill="url(#tabitRing)" />
-      )}
-      <circle cx="100" cy="100" r={flat ? 96 : 90} fill={inner} />
-
-      {/* Tabit курсивом */}
       <text
         x="100"
-        y="108"
+        y="106"
         textAnchor="middle"
-        fontFamily='"Cormorant Garamond", Georgia, serif'
+        fontFamily='"Fraunces", Georgia, serif'
         fontStyle="italic"
-        fontWeight="500"
-        fontSize="56"
-        fill={text}
-        letterSpacing="-1"
+        fontWeight="400"
+        fontSize="62"
+        fill={color}
+        letterSpacing="-2"
       >
         Tabit
       </text>
 
-      {/* fusion kitchen — мелкие капсы */}
+      <line x1="62" y1="125" x2="138" y2="125" stroke={color} strokeWidth="0.5" opacity="0.5" />
+
       <text
         x="100"
-        y="135"
+        y="142"
         textAnchor="middle"
-        fontFamily='"Inter", system-ui, sans-serif'
-        fontWeight="400"
-        fontSize="11"
-        fill={text}
-        letterSpacing="4"
+        fontFamily='"Manrope", system-ui, sans-serif'
+        fontWeight="500"
+        fontSize="9"
+        fill={color}
+        letterSpacing="3.6"
+        opacity="0.85"
       >
-        fusion kitchen
+        FUSION KITCHEN
       </text>
-
-      {/* декоративные засечки сверху и снизу как в оригинале */}
-      <line x1="62" y1="78" x2="138" y2="78" stroke={text} strokeWidth="0.5" opacity="0.0" />
     </svg>
   );
 }
@@ -92,29 +69,30 @@ export function LogoMark({
   color?: string;
 }) {
   return (
-    <svg className={className} viewBox="0 0 220 36" role="img" aria-label="Tabit fusion kitchen">
+    <svg className={className} viewBox="0 0 230 38" role="img" aria-label="Tabit fusion kitchen">
       <text
         x="0"
-        y="26"
-        fontFamily='"Cormorant Garamond", Georgia, serif'
+        y="28"
+        fontFamily='"Fraunces", Georgia, serif'
         fontStyle="italic"
-        fontWeight="500"
-        fontSize="32"
+        fontWeight="400"
+        fontSize="34"
         fill={color}
-        letterSpacing="-0.5"
+        letterSpacing="-1"
       >
         Tabit
       </text>
       <text
-        x="92"
-        y="24"
-        fontFamily='"Inter", system-ui, sans-serif'
-        fontWeight="400"
+        x="100"
+        y="26"
+        fontFamily='"Manrope", system-ui, sans-serif'
+        fontWeight="500"
         fontSize="9"
         fill={color}
         letterSpacing="3"
+        opacity="0.7"
       >
-        fusion kitchen
+        FUSION KITCHEN
       </text>
     </svg>
   );

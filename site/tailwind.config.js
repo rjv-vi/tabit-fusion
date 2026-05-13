@@ -3,75 +3,92 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      opacity: {
+        2: '0.02',
+        3: '0.03',
+        6: '0.06',
+        8: '0.08',
+        12: '0.12',
+        15: '0.15',
+        18: '0.18',
+        22: '0.22',
+        88: '0.88',
+        92: '0.92',
+        96: '0.96',
+        98: '0.98',
+      },
       colors: {
-        // Day palette — кремовый, тёплый, уютный
-        cream: {
-          50: '#FBF7F0',
-          100: '#F5EFE6',
-          200: '#EDE3D2',
-          300: '#DCC9A8',
-          400: '#C9AC7E',
-        },
+        // Premium Dark Restaurant — warm black, gold, warm cream
         ink: {
-          900: '#0E0A07',
-          800: '#1B1410',
-          700: '#2A2018',
-          600: '#3C2E22',
-          500: '#574234',
+          950: '#070605', // basenoir
+          900: '#0A0908', // page bg
+          800: '#100E0C',
+          700: '#15110D', // surface
+          600: '#1C1814', // surface-2
+          500: '#2A241C', // border-strong
         },
-        // Brand — взято из градиентной рамки логотипа
-        brand: {
-          rose: '#E8A09A',
-          coral: '#E37862',
-          ember: '#D97144',
-          gold: '#C89B5A',
-          bordo: '#8B2D2D',
-          wine: '#6B1F1F',
+        cream: {
+          50: '#FAF6EC',
+          100: '#EDE6D6', // body text
+          200: '#D9CFB9',
+          300: '#B7AC93',
+          400: '#8C8472',
+          500: '#5F5A4D', // muted text
         },
-        // Night palette — глубокий тёплый
-        night: {
-          950: '#0A0705',
-          900: '#0E0A07',
-          800: '#15100B',
-          700: '#1F1812',
-          600: '#2B211A',
+        gold: {
+          50: '#F6E9C7',
+          100: '#E8D49C',
+          200: '#D8BD80',
+          300: '#C9A961', // primary
+          400: '#B5944A',
+          500: '#9C7E3C',
+          600: '#7B6230',
+        },
+        wine: {
+          900: '#3D1414',
+          800: '#5C1E1E',
+          700: '#7A2A2A',
         },
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        display: ['"Italiana"', '"Cormorant Garamond"', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Editorial display — Fraunces (variable, dramatic, restaurant-grade)
+        display: ['"Fraunces"', '"Bodoni Moda"', 'Georgia', 'serif'],
+        serif: ['"Fraunces"', 'Georgia', 'serif'],
+        sans: ['"Manrope"', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
-        // Fluid типографика
-        'fluid-xs': 'clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)',
-        'fluid-sm': 'clamp(0.875rem, 0.8rem + 0.3vw, 1rem)',
-        'fluid-base': 'clamp(1rem, 0.9rem + 0.4vw, 1.125rem)',
-        'fluid-lg': 'clamp(1.125rem, 1rem + 0.5vw, 1.375rem)',
-        'fluid-xl': 'clamp(1.5rem, 1.2rem + 1vw, 2rem)',
-        'fluid-2xl': 'clamp(2rem, 1.5rem + 2vw, 3rem)',
-        'fluid-3xl': 'clamp(2.5rem, 1.8rem + 3vw, 4.5rem)',
-        'fluid-4xl': 'clamp(3rem, 2rem + 5vw, 7rem)',
-        'fluid-5xl': 'clamp(4rem, 2.5rem + 8vw, 12rem)',
+        // Fluid scale, без слишком больших скачков
+        'fluid-xs': 'clamp(0.7rem, 0.65rem + 0.2vw, 0.8rem)',
+        'fluid-sm': 'clamp(0.825rem, 0.78rem + 0.25vw, 0.95rem)',
+        'fluid-base': 'clamp(0.95rem, 0.88rem + 0.35vw, 1.1rem)',
+        'fluid-lg': 'clamp(1.1rem, 1rem + 0.45vw, 1.35rem)',
+        'fluid-xl': 'clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem)',
+        'fluid-2xl': 'clamp(1.85rem, 1.5rem + 1.6vw, 2.75rem)',
+        'fluid-3xl': 'clamp(2.5rem, 2rem + 2.5vw, 4.25rem)',
+        'fluid-4xl': 'clamp(3.25rem, 2.4rem + 4.2vw, 6.5rem)',
+        'fluid-5xl': 'clamp(4rem, 2.8rem + 6vw, 9rem)',
+      },
+      letterSpacing: {
+        widest: '0.32em',
       },
       animation: {
-        'shimmer': 'shimmer 3s ease-in-out infinite',
-        'float-slow': 'float 6s ease-in-out infinite',
-        'spin-slow': 'spin 20s linear infinite',
+        marquee: 'marquee 32s linear infinite',
+        'marquee-rev': 'marquee 32s linear infinite reverse',
+        glow: 'glow 4s ease-in-out infinite',
       },
       keyframes: {
-        shimmer: {
-          '0%, 100%': { opacity: '0.4' },
-          '50%': { opacity: '1' },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
+        glow: {
+          '0%, 100%': { opacity: '0.4' },
+          '50%': { opacity: '0.9' },
         },
       },
       backgroundImage: {
-        'gradient-brand': 'linear-gradient(135deg, #E8A09A 0%, #E37862 25%, #D97144 50%, #C89B5A 75%, #8B2D2D 100%)',
-        'gradient-radial': 'radial-gradient(circle at center, var(--tw-gradient-stops))',
+        'noise': "url(\"data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>\")",
       },
     },
   },
