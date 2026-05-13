@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: 245 239 230; /* cream-100 */
+    --fg: 27 20 16;    /* ink-800 */
+    --accent: 139 45 45; /* brand-bordo */
+    --gold: 200 155 90;  /* brand-gold */
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto; /* handled by Lenis */
+  }
+
+  body {
+    @apply bg-cream-100 text-ink-800 font-sans;
+    font-feature-settings: 'ss01', 'cv11';
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #8B2D2D;
+    color: #F5EFE6;
+  }
+
+  /* Кастомный скроллбар (только в десктоп) */
+  @media (min-width: 1024px) {
+    ::-webkit-scrollbar { width: 0; }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  .h-display {
+    @apply font-display tracking-tight leading-[0.95];
+  }
+
+  .h-serif {
+    @apply font-serif tracking-tight leading-[1.05];
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] sm:text-xs uppercase tracking-[0.32em] font-medium;
+  }
+
+  .btn-magnet {
+    @apply relative inline-flex items-center justify-center
+           overflow-hidden rounded-full px-7 py-3.5
+           text-sm font-medium uppercase tracking-[0.18em]
+           transition-colors duration-300 will-change-transform;
+  }
+
+  .btn-primary {
+    @apply btn-magnet bg-ink-900 text-cream-100
+           hover:bg-brand-bordo;
+  }
+
+  .btn-outline {
+    @apply btn-magnet border border-ink-900/30 text-ink-900
+           hover:bg-ink-900 hover:text-cream-100;
+  }
+
+  .btn-night {
+    @apply btn-magnet bg-cream-100 text-night-900
+           hover:bg-brand-gold hover:text-night-900;
+  }
+
+  /* Grain текстура для премиум-вида */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+
+  /* Underline-эффект для ссылок */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Маска для текста с градиентом */
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #E8A09A 0%, #E37862 30%, #D97144 50%, #C89B5A 75%, #8B2D2D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Скрыть курсор на десктопе когда есть кастомный */
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor *,
+  .has-custom-cursor {
+    cursor: none !important;
+  }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
