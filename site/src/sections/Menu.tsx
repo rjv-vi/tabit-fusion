@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CATEGORIES, MENU, type MenuCategory } from '../data/restaurant';
+import { DishImage } from '../components/DishImage';
 
 const DISH_IMAGES: Record<string, string> = {
   d1: 'https://images.unsplash.com/photo-1525755662778-989d0524087e?w=900&q=85&auto=format&fit=crop',
@@ -9,7 +10,7 @@ const DISH_IMAGES: Record<string, string> = {
   d3: 'https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=900&q=85&auto=format&fit=crop',
   d4: 'https://images.unsplash.com/photo-1546964124-0cce460f38ef?w=900&q=85&auto=format&fit=crop',
   d5: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900&q=85&auto=format&fit=crop',
-  d6: 'https://images.unsplash.com/photo-1604908554007-3afe16dd8a8f?w=900&q=85&auto=format&fit=crop',
+  d6: 'https://images.unsplash.com/photo-1631292784640-2b24be784d5d?w=900&q=85&auto=format&fit=crop',
   d7: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900&q=85&auto=format&fit=crop',
   d8: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=900&q=85&auto=format&fit=crop',
   k1: 'https://images.unsplash.com/photo-1562967914-608f82629710?w=900&q=85&auto=format&fit=crop',
@@ -19,7 +20,7 @@ const DISH_IMAGES: Record<string, string> = {
   b2: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=900&q=85&auto=format&fit=crop',
   b3: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=900&q=85&auto=format&fit=crop',
   l1: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=900&q=85&auto=format&fit=crop',
-  l2: 'https://images.unsplash.com/photo-1604908554007-3afe16dd8a8f?w=900&q=85&auto=format&fit=crop',
+  l2: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=900&q=85&auto=format&fit=crop',
   l3: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&q=85&auto=format&fit=crop',
 };
 
@@ -96,7 +97,7 @@ export function Menu() {
           </div>
 
           {/* Категории */}
-          <div className="mt-10 sm:mt-14 flex flex-wrap items-center gap-x-2 gap-y-2 border-y border-cream-100/10 py-5 -mx-2 sm:-mx-3 px-2 sm:px-3">
+          <div className="mt-10 sm:mt-14 flex flex-wrap items-center gap-x-1 gap-y-3 border-y border-cream-100/10 py-5 -mx-2 sm:-mx-3 px-2 sm:px-3">
             {CATEGORIES.map((c) => {
               const isActive = c.id === active;
               return (
@@ -104,7 +105,7 @@ export function Menu() {
                   key={c.id}
                   onClick={() => setActive(c.id)}
                   data-cursor="hover"
-                  className={`menu-cat group relative px-3 sm:px-4 py-2 text-[0.78rem] sm:text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-300 ${
+                  className={`menu-cat group relative px-3 sm:px-4 pt-1.5 pb-2 text-[0.78rem] sm:text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-300 ${
                     isActive ? 'text-gold-300' : 'text-cream-300 hover:text-cream-100'
                   }`}
                 >
@@ -112,7 +113,7 @@ export function Menu() {
                   {isActive && (
                     <motion.span
                       layoutId="cat-underline"
-                      className="absolute left-3 right-3 sm:left-4 sm:right-4 -bottom-[21px] h-px bg-gold-300"
+                      className="absolute left-3 right-3 sm:left-4 sm:right-4 bottom-0 h-px bg-gold-300"
                       transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
                   )}
@@ -138,13 +139,14 @@ export function Menu() {
                 className="group relative"
               >
                 <div className="relative aspect-[4/5] overflow-hidden mb-5 bg-ink-800">
-                  <img
-                    src={DISH_IMAGES[d.id]}
-                    alt={d.name}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 via-transparent to-transparent" />
+                  <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110">
+                    <DishImage
+                      src={DISH_IMAGES[d.id]}
+                      alt={d.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 via-transparent to-transparent pointer-events-none" />
                   {d.badge && (
                     <span className="absolute top-3 left-3 px-3 py-1 text-[10px] uppercase tracking-[0.18em] bg-gold-300 text-ink-900 font-medium">
                       {BADGE_LABEL[d.badge]}

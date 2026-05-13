@@ -1,49 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { Logo } from './Logo';
 
 /**
- * Кинематографичный preloader. Чёрный фон, золотой логотип, прогресс-счётчик,
- * затем плавное «открытие» сайта раздвигом двух панелей.
+ * Кинематографичный preloader. Чёрный фон, золотой логотип, тонкая
+ * прогресс-линия снизу, затем плавное «открытие» сайта раздвигом панелей.
  */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const taglineRef = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const labelLeftRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const obj = { v: 0 };
-    gsap.to(obj, {
-      v: 100,
-      duration: 1.9,
-      ease: 'power2.inOut',
-      onUpdate: () => setCount(Math.round(obj.v)),
-    });
-  }, []);
-
-  useEffect(() => {
-    if (count < 100) return;
+    // Плавно заполняем тонкую прогресс-линию
     const tl = gsap.timeline({
       onComplete: () => {
-        onDone();
-        if (wrapRef.current) wrapRef.current.style.display = 'none';
+        const out = gsap.timeline({
+          onComplete: () => {
+            onDone();
+            if (wrapRef.current) wrapRef.current.style.display = 'none';
+          },
+        });
+        out
+          .to([labelLeftRef.current, taglineRef.current], {
+            y: -16,
+            opacity: 0,
+            duration: 0.5,
+            ease: 'power3.in',
+            stagger: 0.05,
+          })
+          .to(logoRef.current, { scale: 0.55, opacity: 0, duration: 0.6, ease: 'power3.inOut' }, '-=0.25')
+          .to(topRef.current, { yPercent: -101, duration: 1.1, ease: 'expo.inOut' }, '-=0.35')
+          .to(bottomRef.current, { yPercent: 101, duration: 1.1, ease: 'expo.inOut' }, '<');
       },
     });
-    tl.to([counterRef.current, taglineRef.current], {
-      y: -20,
-      opacity: 0,
-      duration: 0.55,
-      ease: 'power3.in',
-      stagger: 0.05,
-    })
-      .to(logoRef.current, { scale: 0.55, opacity: 0, duration: 0.65, ease: 'power3.inOut' }, '-=0.3')
-      .to(topRef.current, { yPercent: -101, duration: 1.1, ease: 'expo.inOut' }, '-=0.4')
-      .to(bottomRef.current, { yPercent: 101, duration: 1.1, ease: 'expo.inOut' }, '<');
-  }, [count, onDone]);
+    tl.to(progressRef.current, { scaleX: 1, duration: 1.9, ease: 'power2.inOut' });
+  }, [onDone]);
 
   useEffect(() => {
     gsap.fromTo(logoRef.current, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.1, ease: 'expo.out' });
@@ -61,14 +57,18 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         <div ref={taglineRef} className="eyebrow text-cream-400">
           since 2020 · halal · fusion
         </div>
-        <div
-          ref={counterRef}
-          className="absolute bottom-8 right-8 sm:bottom-12 sm:right-12 font-display italic text-fluid-2xl text-gold-300 tabular-nums"
-        >
-          {String(count).padStart(3, '0')}
-        </div>
-        <div className="absolute bottom-8 left-8 sm:bottom-12 sm:left-12 eyebrow text-cream-500">
-          накрываем стол
+
+        {/* Тонкая прогресс-линия с подписью слева */}
+        <div className="absolute inset-x-6 sm:inset-x-12 bottom-8 sm:bottom-12">
+          <div ref={labelLeftRef} className="eyebrow text-cream-500 mb-3">
+            накрываем стол
+          </div>
+          <div className="relative h-px w-full bg-cream-100/10 overflow-hidden">
+            <div
+              ref={progressRef}
+              className="absolute inset-y-0 left-0 w-full bg-gold-300 origin-left scale-x-0"
+            />
+          </div>
         </div>
       </div>
     </div>
